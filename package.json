@@ -1,0 +1,16 @@
+{
+  "name": "dystopiq-web",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Dystopiq website: landing page, role-based app, solutions, documentation, proof page, and brand kit.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/dystopiq-quantum",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

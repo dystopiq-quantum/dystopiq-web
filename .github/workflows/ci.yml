@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Start server and verify endpoints and Range requests
+        run: |
+          PORT=3456 node server.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          sleep 2
+
+          for path in "/" "/robots.txt" "/sitemap.xml" "/healthz"; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3456${path}")
+            echo "GET ${path} -> ${CODE}"
+            test "$CODE" = "200"
+          done
+
+          RANGE_CODE=$(curl -s -H "Range: bytes=0-1023" -o /dev/null -w "%{http_code}" "http://127.0.0.1:3456/assets/media/dive.mp4")
+          echo "GET /assets/media/dive.mp4 (Range: bytes=0-1023) -> ${RANGE_CODE}"
+          test "$RANGE_CODE" = "206"

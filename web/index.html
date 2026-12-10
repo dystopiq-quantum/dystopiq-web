@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dystopiq | Quantum-safe accounts on Elysium</title>
+<meta name="description" content="Dystopiq adds a lattice signature (ML-DSA) to your Elysium account, so a future quantum computer cannot drain it. Hybrid signing, one-click key rotation and session keys for HyperCore trading.">
+<meta name="theme-color" content="#0b0a10">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="application-name" content="Dystopiq">
+<meta name="apple-mobile-web-app-title" content="Dystopiq">
+<meta name="author" content="Dystopiq">
+<link rel="icon" href="assets/brand/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="assets/brand/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/icon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="assets/brand/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dystopiq">
+<meta property="og:title" content="Dystopiq | Every curve breaks. Lattices hold.">
+<meta property="og:description" content="Quantum-safe accounts for Elysium, the Hyperliquid L2. Keep your address, add a lattice key, sign with both.">
+<meta property="og:image" content="assets/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dystopiq glass key over a drowned city at night, with the line Every curve breaks. Lattices hold.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Dystopiq_">
+<meta name="twitter:creator" content="@Dystopiq_">
+<meta name="twitter:title" content="Dystopiq | Every curve breaks. Lattices hold.">
+<meta name="twitter:description" content="Quantum-safe accounts for Elysium, the Hyperliquid L2. Keep your address, add a lattice key, sign with both.">
+<meta name="twitter:image" content="assets/brand/og.jpg">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Dystopiq","applicationCategory":"SecurityApplication","operatingSystem":"Web","description":"Dystopiq adds a lattice signature (ML-DSA) to your Elysium account, so a future quantum computer cannot drain it. Hybrid signing, one-click key rotation and session keys for HyperCore trading.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"keywords":"post-quantum, ML-DSA, Elysium, Hyperliquid, Kinetiq, quantum-safe wallet, smart account"},{"@context":"https://schema.org","@type":"Organization","name":"Dystopiq","logo":"assets/brand/icon-512.png","description":"Independent post-quantum security project for the Elysium network.","sameAs":["https://github.com/dystopiq-quantum","https://x.com/Dystopiq_"]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/pages.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="r-home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="240 180 610 1090"><g fill-rule="evenodd"><path d="M495 185H612V650C612 800 720 905 840 905V1022C720 1022 602 1130 602 1262H485C485 1130 370 1025 247 1025V907C370 907 495 800 495 650Z M548 838C570 890 610 945 662 962C610 980 570 1035 548 1090C526 1035 486 980 432 962C486 945 526 890 548 838Z"/><rect x="720" y="234" width="123" height="124"/><rect x="612" y="358" width="108" height="120"/><rect x="720" y="478" width="123" height="124"/></g></symbol>
+  <symbol id="i-arr" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<div id="loader" role="dialog" aria-label="Loading Dystopiq">
+  <div class="ld">
+    <svg class="mk" aria-hidden="true"><use href="#mark"/></svg>
+    <div class="ld-n" id="ldn">0</div>
+    <div class="ld-bar"><i id="ldbar"></i></div>
+    <div class="ld-t">Before Q-Day, <em>there is</em> Dystopiq</div>
+    <div class="ld-b" id="ldb">
+      <button class="btn solid" id="enterQuiet" type="button" data-cursor="Dive">Dive in</button>
+    </div>
+  </div>
+</div>
+<div id="veil" aria-hidden="true"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+<div class="depth" id="depth" aria-hidden="true"><span class="dl">Depth</span><span class="dv" id="depthv">Surface</span><span class="dt"><i id="depthm"></i></span></div>
+<div id="cursor" aria-hidden="true"><div class="c-r"></div><div class="c-t" id="ctxt">Open</div></div>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#home" aria-label="Dystopiq home"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg><span>Dysto<em>piq</em></span></a>
+  <ul>
+    <li><a href="#threat" data-nav="home">Threat</a></li>
+    <li><a href="#how" data-nav="home">How it works</a></li>
+    <li><a href="#for" data-nav="for">Solutions</a></li>
+    <li><a href="#docs" data-nav="docs">Docs</a></li>
+    <li><a href="#proof" data-nav="proof">Proof</a></li>
+  </ul>
+  <div class="nav-r">
+    <a class="btn sm solid" href="#app" data-cursor="Launch">Launch app</a>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Mobile">
+  <a href="#home">Home</a><a href="#for">Solutions</a><a href="#app">App</a><a href="#docs">Docs</a><a href="#proof">Proof</a><a href="#tools">Tools</a><a href="#faq">FAQ</a>
+</nav>
+
+<!-- ================= HOME ================= -->
+<main class="view on" id="v-home">
+  <section class="hero band" id="top">
+    <div class="wrap hero-t">
+      <h1 class="h1 serif split">Survive the <em>quantum</em> dystopia</h1>
+      <div class="hero-f">
+        <p class="lead rv"><b>Quantum-safe accounts for Elysium.</b> Lattice signatures, hybrid keys and one-click rotation, live before Q-Day arrives.</p>
+        <div class="cta rv">
+          <a class="btn solid" href="#app" data-cursor="Launch">Launch app <svg class="arr"><use href="#i-arr"/></svg></a>
+          <a class="btn" href="#docs">Read the docs</a>
+        </div>
+      </div>
+      <div class="trust rv"><span>NIST FIPS 204 · ML-DSA</span><span>Hybrid with ECDSA</span><span>Built for Elysium L2</span><span>Keys never leave your device</span></div>
+    </div>
+    <div class="cue" aria-hidden="true">Scroll<i></i></div>
+  </section>
+
+  <div class="marq" aria-label="Standards Dystopiq uses"><div class="marq-t" id="marq"></div></div>
+
+  <section class="threat" id="threat">
+    <div class="th-pin" id="thpin">
+      <div class="th-in">
+        <div>
+          <p class="kick">The threat</p>
+          <div class="th-steps">
+            <div class="th-step" data-step="0"><span class="n">01</span><h3 class="serif">Your key is <em>public</em></h3><p class="lead">Every transaction you send writes your public key on-chain. On Bitcoin, Ethereum, Hyperliquid and Elysium alike, it is <b>secp256k1 ECDSA</b>.</p></div>
+            <div class="th-step" data-step="1"><span class="n">02</span><h3 class="serif">Q-Day <em>cracks</em> it</h3><p class="lead">Google Quantum AI estimated in March 2026 that a machine with <b>fewer than 500,000 physical qubits</b> could recover that private key <span class="sig">in minutes</span>.</p></div>
+            <div class="th-step" data-step="2"><span class="n">03</span><h3 class="serif">Funds move <em>silently</em></h3><p class="lead">The attacker signs as you. No exploit, no bug, no warning. <b>Every exposed account</b> on every elliptic-curve chain is at risk the same day.</p></div>
+          </div>
+          <div class="th-prog" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="state band" id="state">
+    <div class="wrap"><h2 class="serif split">Every curve breaks. <em>Lattices</em> hold.</h2></div>
+  </section>
+
+  <section class="band" id="how" style="padding-inline:0">
+    <div class="wrap how-h" style="padding-inline:max(5vw,16px)">
+      <div><p class="kick rv">How it works</p><h2 class="h2 serif split">Four moves to <em>quantum-safe</em></h2></div>
+      <p class="lead rv">Your existing key keeps working. Dystopiq adds a second, lattice-based key that every high-value action must also pass.</p>
+    </div>
+    <div class="how" id="howwrap">
+      <div class="how-track" id="howtrack">
+        <article class="card hc"><span class="n">01</span>
+          <svg viewBox="0 0 400 220" aria-hidden="true"><g fill="none" stroke="#e7e6f0" stroke-width="1.2"><circle cx="120" cy="110" r="54" opacity=".35"/><circle cx="120" cy="110" r="30"/><path d="M174 110h60" stroke-dasharray="4 6"/></g><g fill="#e7e6f0"><rect x="250" y="60" width="16" height="16"/><rect x="266" y="76" width="16" height="16" opacity=".6"/><rect x="282" y="60" width="16" height="16"/><rect x="250" y="92" width="16" height="16" opacity=".6"/><rect x="282" y="92" width="16" height="16" opacity=".6"/><rect x="266" y="108" width="16" height="16"/><rect x="250" y="124" width="16" height="16"/><rect x="282" y="124" width="16" height="16"/><rect x="298" y="76" width="16" height="16" opacity=".35"/><rect x="298" y="108" width="16" height="16" opacity=".35"/></g><text x="120" y="190" fill="#a19eb0" font-size="13" text-anchor="middle" font-family="Inter Tight">seed</text><text x="282" y="190" fill="#a19eb0" font-size="13" text-anchor="middle" font-family="Inter Tight">ML-DSA key · 1,312 B</text></svg>
+          <div><h3>Generate</h3><p>A lattice key pair is created on your device. The secret never leaves it.</p></div></article>
+        <article class="card hc"><span class="n">02</span>
+          <svg viewBox="0 0 400 220" aria-hidden="true"><g fill="none" stroke="#e7e6f0" stroke-width="1.2"><rect x="30" y="80" width="90" height="60" rx="8"/><path d="M120 110h40M240 110h40"/><path d="M160 70h80v80h-80z" opacity=".4"/><path d="M160 110l40-40 40 40-40 40z"/><rect x="280" y="60" width="90" height="40" rx="8"/><rect x="280" y="120" width="90" height="40" rx="8" stroke="#9fe2c4"/></g><g font-family="Inter Tight" font-size="13" text-anchor="middle" fill="#a19eb0"><text x="75" y="115">transaction</text><text x="325" y="85">ECDSA</text><text x="325" y="145" fill="#9fe2c4">ML-DSA</text><text x="200" y="190">both must verify</text></g></svg>
+          <div><h3>Hybrid sign</h3><p>High-value actions carry two signatures. If either scheme ever fails, the other still guards you.</p></div></article>
+        <article class="card hc"><span class="n">03</span>
+          <svg viewBox="0 0 400 220" aria-hidden="true"><g fill="none" stroke="#e7e6f0" stroke-width="1.2"><circle cx="200" cy="105" r="62" opacity=".3"/><path d="M200 43a62 62 0 0 1 58 84" stroke="#9fe2c4" stroke-width="3"/><path d="M200 105V70M200 105l24 14"/></g><g font-family="Inter Tight" font-size="13" text-anchor="middle" fill="#a19eb0"><text x="200" y="196">15 min · HYPE-PERP · max 5,000</text></g></svg>
+          <div><h3>Session keys</h3><p>Trade at full 100 ms speed with a short-lived key, limited by market, size and time.</p></div></article>
+        <article class="card hc"><span class="n">04</span>
+          <svg viewBox="0 0 400 220" aria-hidden="true"><g fill="none" stroke="#e7e6f0" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="200" cy="100" r="86" opacity=".12"/><path d="M138.2 83.4A64 64 0 0 1 258.0 73.0"/><path d="M249.3 67.1L258.0 73.0L259.1 62.6"/><path d="M261.8 116.6A64 64 0 0 1 142.0 127.0" stroke="#9fe2c4"/><path d="M150.7 132.9L142.0 127.0L140.9 137.4" stroke="#9fe2c4"/></g><g font-family="Inter Tight" text-anchor="middle"><text x="200" y="96" fill="#e7e6f0" font-size="13">same</text><text x="200" y="113" fill="#e7e6f0" font-size="13">address</text><text x="200" y="210" fill="#a19eb0" font-size="13">new key in one transaction</text></g></svg>
+          <div><h3>Rotate</h3><p>Swap to a fresh post-quantum key in one transaction. No migration, no new address.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="preview">
+    <div class="wrap prev">
+      <div>
+        <p class="kick rv">Dystopiq Vault</p>
+        <h2 class="h2 serif split">A wallet built for <em>after</em></h2>
+        <p class="lead rv" style="margin:24px 0 32px">Create a hybrid account, send with two signatures, open trading sessions and rotate keys. Every signature is real ML-DSA, made in your browser.</p>
+        <a class="btn solid rv" href="#app" data-cursor="Open">Open the Vault <svg class="arr"><use href="#i-arr"/></svg></a>
+      </div>
+      <div class="card mock rv" data-cursor="Open" role="img" aria-label="Preview of the Dystopiq Vault interface">
+        <div class="mock-top"><span>Dystopiq account</span><span class="pill ok">Quantum-safe</span></div>
+        <div class="mock-bal">124.50 <small class="mute" style="font-size:20px">HYPE</small></div>
+        <div class="mute" style="font-family:var(--mono);font-size:13px">0x7f3a…c91e · Elysium</div>
+        <div class="mock-g">
+          <div class="mock-k"><span class="mute">Classical</span><b>ECDSA secp256k1</b><code>65 B public key</code></div>
+          <div class="mock-k"><span class="mute">Post-quantum</span><b>ML-DSA-44</b><code>1,312 B public key</code></div>
+        </div>
+        <div class="mock-tx"><div><span>Hybrid transfer · 12 HYPE</span><span class="okc">Verified ×2</span></div><div><span>Session · HYPE-PERP · 15 min</span><span class="mute">Active</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dense" id="tools">
+    <div class="wrap">
+      <div class="tools-h"><div><p class="kick rv">The toolkit</p><h2 class="h2 serif split">One <em>shield</em>, six tools</h2></div><p class="lead rv">For people holding and trading on Elysium, and for the teams building on it.</p></div>
+      <div class="acc" id="acc"></div>
+    </div>
+  </section>
+
+  <section class="band dense" id="compare">
+    <div class="wrap">
+      <p class="kick rv">The numbers</p>
+      <h2 class="h2 serif split" style="margin-bottom:36px">What a <em>safer</em> signature costs</h2>
+      <div class="tbl-w rv"><table>
+        <thead><tr><th>Scheme</th><th>Family</th><th class="num">Public key</th><th class="num">Signature</th><th class="num">EVM verify gas</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><b>ECDSA secp256k1</b></td><td>Elliptic curve</td><td class="num">33 B</td><td class="num">65 B</td><td class="num">≈3,000</td><td class="sig">Broken by Shor</td></tr>
+          <tr><td><b>ML-DSA-44</b></td><td>Lattice</td><td class="num">1,312 B</td><td class="num">2,420 B</td><td class="num">≈4.78M</td><td class="okc">NIST final (FIPS 204)</td></tr>
+          <tr><td><b>Falcon-512 (FN-DSA)</b></td><td>Lattice</td><td class="num">897 B</td><td class="num">≈666 B</td><td class="num">≈1.8M</td><td>Draft (FIPS 206)</td></tr>
+          <tr><td><b>SLH-DSA-128s</b></td><td>Hash-based</td><td class="num">32 B</td><td class="num">7,856 B</td><td class="num">n/a</td><td class="okc">NIST final (FIPS 205)</td></tr>
+        </tbody></table></div>
+      <p class="src">Gas figures: Fireblocks ML-DSA-44 verifier and ZKNOX ETHFALCON benchmarks, 2026. Sizes: NIST FIPS 204, 205 and draft 206.</p>
+    </div>
+  </section>
+
+  <section class="band dense" id="clock">
+    <div class="wrap">
+      <p class="kick rv">Q-Day clock</p>
+      <h2 class="h2 serif split" style="margin-bottom:40px">The <em>clock</em> is running</h2>
+      <div class="figs">
+        <div class="f rv"><b class="sig">&lt;<span class="cnt" data-to="500">500</span>k</b><p>physical qubits estimated to break secp256k1 ECDSA</p></div>
+        <div class="f rv"><b>~<span class="cnt" data-to="9">9</span> min</b><p>estimated attack window once a public key hits the mempool</p></div>
+        <div class="f rv"><b>Q1 <span class="cnt" data-to="2027" data-plain="1">2027</span></b><p>Hyperliquid's planned post-quantum signature proposal</p></div>
+        <div class="f rv"><b><span class="cnt" data-to="2030" data-plain="1">2030</span></b><p>NIST deprecates RSA and elliptic-curve signatures</p></div>
+      </div>
+      <p class="src">Sources: Google Quantum AI whitepaper (March 2026), Hyperliquid announcement (4 December 2026), NIST IR 8547 (October 2026).</p>
+    </div>
+  </section>
+
+  <section class="band dense" id="eco">
+    <div class="wrap">
+      <p class="kick rv">The ecosystem</p>
+      <h2 class="h2 serif split" style="margin-bottom:40px">Who is <em>moving</em></h2>
+      <div class="eco">
+        <div class="eco-r rv"><h3><img class="eco-lg" src="assets/media/eco/near.png" alt="NEAR logo" width="44" height="44" loading="lazy"><span>NEAR</span></h3><p>ML-DSA-65 access keys live on mainnet; rotate in one transaction, no asset migration.</p><span class="d okc">Live · Jul 2026</span></div>
+        <div class="eco-r rv"><h3><img class="eco-lg" src="assets/media/eco/starknet.png" alt="Starknet logo" width="44" height="44" loading="lazy"><span>Starknet</span></h3><p>STARK proofs are hash-based; Falcon-512 accounts by OpenZeppelin and S2morrow.</p><span class="d okc">Live · 2026</span></div>
+        <div class="eco-r rv"><h3><img class="eco-lg" src="assets/media/eco/hyperliquid.png" alt="Hyperliquid logo" width="44" height="44" loading="lazy"><span>Hyperliquid</span></h3><p>Post-quantum signatures named top priority; technical proposal to follow.</p><span class="d">Proposal · Q1 2027</span></div>
+        <div class="eco-r rv"><h3><img class="eco-lg" src="assets/media/eco/ethereum.png" alt="Ethereum logo" width="44" height="44" loading="lazy"><span>Ethereum</span></h3><p>Native account abstraction and hash-based validator signatures on the roadmap.</p><span class="d">Target · Dec 2029</span></div>
+        <div class="eco-r me rv"><h3><img class="eco-lg" src="assets/media/eco/dystopiq.png" alt="Dystopiq logo" width="44" height="44" loading="lazy"><span>Dystopiq</span></h3><p>Quantum-safe accounts for Elysium, ahead of the L1, compatible with whatever standard it picks.</p><span class="d">Building · with Elysium</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dense" id="roadmap">
+    <div class="wrap">
+      <p class="kick rv">Roadmap</p>
+      <h2 class="h2 serif split" style="margin-bottom:40px">Building with <em>Elysium</em></h2>
+      <div class="road">
+        <div class="card rd now rv"><span class="q">Now · Dec 2026</span><h3>Building</h3><ul><li>Vault app with real ML-DSA</li><li>Live proofs you can rerun</li><li>App for every role</li></ul></div>
+        <div class="card rd rv"><span class="q">When Elysium opens</span><h3>Contracts on Elysium</h3><ul><li>Smart account + verifiers</li><li>Session keys for HyperCore</li><li>Public gas benchmarks</li></ul></div>
+        <div class="card rd rv"><span class="q">Next</span><h3>Audit &amp; open source</h3><ul><li>External audit</li><li>Open source on GitHub</li><li>Developer SDK</li></ul></div>
+        <div class="card rd rv"><span class="q">H2 2027</span><h3>Ecosystem</h3><ul><li>Scheme registry for all apps</li><li>Align with Hyperliquid's standard</li><li>Governance vault</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dense" id="faq">
+    <div class="wrap faq">
+      <p class="kick rv">FAQ</p>
+      <h2 class="h2 serif split" style="margin-bottom:36px">Questions, <em>answered</em></h2>
+      <div class="acc" id="faqacc"></div>
+    </div>
+  </section>
+
+  <section class="close band" id="join">
+    <h2 class="serif split">A safer <em>chain</em> starts here</h2>
+    <p class="lead rv" style="text-align:center">Get early access as Dystopiq builds alongside Elysium, or open the app now.</p>
+    <form class="join rv" id="form" novalidate>
+      <label for="addr" class="sr">Elysium address or email</label>
+      <input id="addr" name="addr" type="text" placeholder="0x… or you@mail.com" autocomplete="off">
+      <button class="btn solid" type="submit">Get access</button>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+</main>
+
+<!-- ================= APP ================= -->
+<div class="view" id="v-app">
+  <div class="gate" id="gate">
+    <div class="wrap">
+      <p class="kick">Dystopiq app</p>
+      <h1 class="gate-h serif">Who are you <em>here as?</em></h1>
+      <p class="lead">Pick a role and the app opens with the tools for it. You can switch any time from the dock.</p>
+      <div class="roles"><button type="button" class="card role" data-role="holder"><span class="ric"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M16 12h2"/></svg></span><b class="serif">Holder</b><span class="rdesc">Protect HYPE and positions in a quantum-safe vault.</span><span class="rp"><i>Vault</i><i>Send</i><i>Scanner</i><i>Secure channel</i></span><span class="rgo">Enter as holder <svg class="arr" aria-hidden="true"><use href="#i-arr"/></svg></span></button><button type="button" class="card role" data-role="trader"><span class="ric"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg></span><b class="serif">Trader</b><span class="rdesc">Trade at full speed with short, capped session keys.</span><span class="rp"><i>Sessions</i><i>Vault</i><i>Send</i><i>Benchmarks</i></span><span class="rgo">Enter as trader <svg class="arr" aria-hidden="true"><use href="#i-arr"/></svg></span></button><button type="button" class="card role" data-role="builder"><span class="ric"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><b class="serif">Builder</b><span class="rdesc">Sign, verify and price post-quantum auth for your app.</span><span class="rp"><i>Console</i><i>Registry</i><i>Benchmarks</i><i>Secure channel</i></span><span class="rgo">Enter as builder <svg class="arr" aria-hidden="true"><use href="#i-arr"/></svg></span></button><button type="button" class="card role" data-role="team"><span class="ric"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5"/></svg></span><b class="serif">Team or DAO</b><span class="rdesc">Run a post-quantum multisig for upgrades and treasury.</span><span class="rp"><i>Governance</i><i>Registry</i><i>Vault</i></span><span class="rgo">Enter as team <svg class="arr" aria-hidden="true"><use href="#i-arr"/></svg></span></button><button type="button" class="card role" data-role="explorer"><span class="ric"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><b class="serif">Explorer</b><span class="rdesc">Check any address and rerun the proofs yourself.</span><span class="rp"><i>Scanner</i><i>Benchmarks</i><i>Vault</i></span><span class="rgo">Enter as explorer <svg class="arr" aria-hidden="true"><use href="#i-arr"/></svg></span></button></div>
+      <p class="gate-f">Building alongside Elysium. Keys are made in your browser and never leave it. <a href="#proof">See the proofs</a></p>
+    </div>
+  </div>
+  <div class="app">
+    <aside class="side" aria-label="App sections">
+      <span class="ind" aria-hidden="true"></span>
+      <button type="button" class="who-btn" id="whoBtn" aria-label="Switch role" title="Switch role"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span class="lb" id="whoLb">Role</span></button>
+      <button type="button" class="on" data-pane="vault" aria-label="Vault" title="Vault"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M16 12h2"/></svg></span><span class="lb">Vault</span></button>
+      <button type="button" data-pane="send" aria-label="Send" title="Send"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span><span class="lb">Send</span></button>
+      <button type="button" data-pane="sessions" aria-label="Sessions" title="Sessions"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span class="lb">Sessions</span></button>
+      <button type="button" data-pane="scan" aria-label="Scanner" title="Scanner"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><span class="lb">Scanner</span></button>
+      <button type="button" data-pane="kem" aria-label="Secure channel" title="Secure channel"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="lb">Channel</span></button>
+      <button type="button" data-pane="bench" aria-label="Benchmarks" title="Benchmarks"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg></span><span class="lb">Bench</span></button>
+      <button type="button" data-pane="dev" aria-label="Builder console" title="Builder console"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span><span class="lb">Console</span></button>
+      <button type="button" data-pane="registry" aria-label="Scheme registry" title="Scheme registry"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="lb">Registry</span></button>
+      <button type="button" data-pane="gov" aria-label="Governance" title="Governance"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v2H4V7zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></svg></span><span class="lb">Govern</span></button>
+      <div class="foot" title="Building alongside Elysium"><i></i>Building</div>
+    </aside>
+    <div class="main">
+      <div class="warn" role="note"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div><b>Building alongside Elysium.</b> Cryptography is real and runs in your browser. Contracts deploy as Elysium opens, following Kinetiq and Hyperliquid; until then nothing is broadcast and balances are local. Keys live in this tab's memory and vanish on reload. Never paste a real private key.</div></div>
+
+
+      <!-- builder console -->
+      <section class="pane" id="p-dev">
+        <div class="app-h"><h1>Builder console</h1><span class="pill">ML-DSA-44 · FIPS 204</span></div>
+        <div class="grid2">
+          <div class="card box"><h2>Sign and verify</h2><p class="sub">A fresh ML-DSA-44 key signs your payload, then the signature is checked. Tamper flips one byte and must fail.</p>
+            <div class="fld"><label for="devmsg">Payload</label><textarea id="devmsg" rows="3">{"chain":"elysium","to":"0x7f3a…c91e","value":"12 HYPE","algId":"0x0101"}</textarea></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" id="devsign" type="button">New key and sign</button><button class="btn sm" id="devver" type="button" disabled>Verify</button><button class="btn sm" id="devtam" type="button" disabled>Tamper and verify</button></div>
+            <dl class="kv" id="devout" style="margin-top:18px"></dl></div>
+          <div class="card box"><h2>Gas estimator</h2><p class="sub">EVM cost of one transaction that carries post-quantum signatures.</p>
+            <div class="row"><div class="fld"><label for="gpq">ML-DSA verifies</label><input id="gpq" type="number" min="0" max="10" value="1"></div><div class="fld"><label for="gec">ECDSA verifies</label><input id="gec" type="number" min="0" max="10" value="1"></div></div>
+            <div class="fld"><label for="gby">Extra calldata (bytes)</label><input id="gby" type="number" min="0" value="128"></div>
+            <div class="gas-r"><b class="serif" id="gtot">0</b><span>gas, estimated</span></div><dl class="kv" id="gbrk"></dl>
+            <p class="mute" style="font-size:13px;margin:10px 0 0">Uses the measured 4,781,594 gas per ML-DSA-44 verify with an expanded key (Dystopiq verifier), 3,000 per ecrecover and 16 per calldata byte.</p></div>
+        </div>
+        <div class="card box" style="margin-top:16px"><h2>Quickstart</h2><p class="sub">The real @dystopiq/sdk API. Source on GitHub; npm release coming soon.</p>
+          <div class="code"><div class="code-h"><span>quickstart.ts</span><button class="copy" type="button" data-copycode>Copy</button></div><pre>import { Dystopiq, generateHybridKeys } from '@dystopiq/sdk'
+
+const keys = generateHybridKeys()                  // ECDSA + ML-DSA-44
+const dq = new Dystopiq({ publicClient, walletClient, addresses })
+const account = await dq.createAccount({ owner: keys.owner, pqPublicKey: keys.pq.publicKey })
+await account.sendHybrid(keys, { target: to, value, data: '0x' })  // both signatures</pre></div>
+          <div class="links"><a class="btn sm" href="#docs-sdk">SDK docs</a><a class="btn sm" href="#docs-contracts">Contracts</a><a class="btn sm" href="https://github.com/dystopiq-quantum" target="_blank" rel="noopener">GitHub</a><span class="btn sm ghost">npm · soon</span></div></div>
+      </section>
+
+      <!-- registry -->
+      <section class="pane" id="p-registry">
+        <div class="app-h"><h1>Scheme registry</h1><span class="pill">Read by every account</span></div>
+        <div class="card box"><h2>Approved schemes</h2><p class="sub">Accounts and apps read this list instead of hard-coding cryptography. Changes wait behind a public 48 h timelock.</p>
+          <div class="tbl-w"><table><thead><tr><th>algId</th><th>Scheme</th><th>Family</th><th class="num">Public key</th><th class="num">Signature</th><th>Status</th></tr></thead><tbody id="regb"></tbody></table></div>
+          <p class="mute" style="font-size:13px;margin:14px 0 0">Verifier addresses appear here once contracts deploy on Elysium.</p></div>
+      </section>
+
+      <!-- governance -->
+      <section class="pane" id="p-gov">
+        <div class="app-h"><h1>Governance</h1><span class="pill" id="govpill">No multisig yet</span></div>
+        <div class="grid2">
+          <div class="card box"><h2>Multisig setup</h2><p class="sub">Every signer gets a real ML-DSA-44 key in this tab.</p>
+            <div class="row"><div class="fld"><label for="gn">Signers</label><select id="gn"><option>3</option><option selected>4</option><option>5</option></select></div><div class="fld"><label for="gm">Threshold</label><select id="gm"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div></div>
+            <button class="btn solid" id="gcreate" type="button" style="width:100%">Create multisig</button>
+            <div class="fld" style="margin-top:18px"><label for="gact">Proposal</label><select id="gact" disabled><option>Upgrade proxy to v2</option><option>Move 50,000 HYPE to grants</option><option>Replace signer 2</option></select></div>
+            <button class="btn" id="gprop" type="button" style="width:100%" disabled>Propose</button></div>
+          <div class="card box"><h2>Signatures</h2><p class="sub" id="gsub">Create a multisig to start.</p><div id="gsig" class="sigs"></div>
+            <div class="prog"><i id="gbar"></i></div><div class="msg" id="gmsg" role="status" style="text-align:left"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="gskip" type="button" disabled>Skip 48 h timelock</button><button class="btn solid sm" id="gexec" type="button" disabled>Execute</button></div></div>
+        </div>
+      </section>
+
+      <!-- vault -->
+      <section class="pane on" id="p-vault">
+        <div class="app-h"><h1>Vault</h1><span class="pill" id="netpill">Elysium · building</span></div>
+        <div id="onb" class="card onb">
+          <div><h2 class="serif" style="font-size:clamp(40px,4.5vw,64px);margin:0 0 14px;font-weight:400;line-height:1">Create a <em>quantum-safe</em> account</h2><p class="mute" style="margin:0 0 24px">Generates an ECDSA key and an ML-DSA-44 key on this device and derives one account address from both.</p><button class="btn solid" id="create" type="button">Create account</button></div>
+          <ol><li>A secp256k1 key, like any EVM wallet today.</li><li>An ML-DSA-44 key (NIST FIPS 204), 1,312-byte public key.</li><li>An address bound to both keys, as a smart account would be.</li><li>Every high-value action then needs both signatures.</li></ol>
+        </div>
+        <div id="vault" hidden>
+          <div class="grid2">
+            <div class="card box">
+              <div class="bal"><div><small>Balance</small><br><b id="bal">0.00</b> <small>HYPE</small></div><button class="btn sm" id="faucet" type="button">Deposit 100 HYPE</button></div>
+              <div class="addr"><span id="addrtxt"></span><button class="copy" type="button" data-copy="addr">Copy</button></div>
+              <div class="keys">
+                <div class="key"><div class="t"><span class="mute">Classical</span><span class="pill sig">Quantum-exposed</span></div><b>ECDSA secp256k1</b><code id="k1"></code></div>
+                <div class="key"><div class="t"><span class="mute">Post-quantum · v<span id="kver">1</span></span><span class="pill ok">Safe</span></div><b>ML-DSA-44</b><code id="k2"></code></div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn sm" id="rotate" type="button">Rotate post-quantum key</button><a class="btn sm" href="#app-send" data-pane-link="send">Send</a></div>
+            </div>
+            <div class="card box">
+              <h2>Security score</h2><p class="sub">How this account holds up after Q-Day.</p>
+              <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#23222e" stroke-width="8"/><circle id="ringc" cx="50" cy="50" r="42" fill="none" stroke="#9fe2c4" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/></svg><div><b id="score">0</b><div class="mute" id="scoretxt"></div></div></div>
+              <dl class="kv" style="margin-top:18px"><dt>Policy</dt><dd id="policy">Hybrid for transfers ≥ 0</dd><dt>Scheme registry</dt><dd>ML-DSA-44 · active</dd><dt>Active sessions</dt><dd id="nsess">0</dd></dl>
+            </div>
+          </div>
+          <div class="card box" style="margin-top:20px"><h2>Activity</h2><p class="sub">Signed and verified in this browser.</p><div class="log" id="log"></div></div>
+        </div>
+      </section>
+
+      <!-- send -->
+      <section class="pane" id="p-send">
+        <div class="app-h"><h1>Send</h1></div>
+        <div class="grid2">
+          <form class="card box" id="sendf" novalidate>
+            <h2>Hybrid transfer</h2><p class="sub">Signed with both keys, then verified before it is "broadcast".</p>
+            <div class="fld"><label for="to">Recipient</label><input id="to" placeholder="0x…" autocomplete="off"></div>
+            <div class="row"><div class="fld"><label for="amt">Amount (HYPE)</label><input id="amt" type="number" min="0" step="0.01" value="12"></div><div class="fld"><label for="gp">Gas price (gwei)</label><input id="gp" type="number" min="0" step="0.01" value="0.1"></div></div>
+            <div class="fld"><span class="mute" style="font-size:13px">Signature mode</span><div class="seg" role="radiogroup" aria-label="Signature mode"><label><input type="radio" name="mode" value="hybrid" checked><span>Hybrid</span></label><label><input type="radio" name="mode" value="pq"><span>ML-DSA only</span></label><label><input type="radio" name="mode" value="ecdsa"><span>ECDSA only</span></label></div></div>
+            <button class="btn solid" type="submit" style="width:100%">Sign and send</button>
+            <div class="msg" id="sendmsg" role="status" style="text-align:left"></div>
+          </form>
+          <div class="card box"><h2>Receipt</h2><p class="sub">Sizes, verification and estimated cost.</p><div id="rcpt" class="empty">Your signed transaction will appear here.</div></div>
+        </div>
+      </section>
+
+      <!-- sessions -->
+      <section class="pane" id="p-sessions">
+        <div class="app-h"><h1>Sessions</h1></div>
+        <div class="grid2">
+          <form class="card box" id="sessf" novalidate>
+            <h2>Open a trading session</h2><p class="sub">A short-lived ECDSA key, authorised once by your ML-DSA key.</p>
+            <div class="row"><div class="fld"><label for="mkt">Market</label><select id="mkt"><option>HYPE-PERP</option><option>BTC-PERP</option><option>ETH-PERP</option><option>kHYPE/HYPE</option></select></div><div class="fld"><label for="cap">Max order (USD)</label><input id="cap" type="number" min="1" value="5000"></div></div>
+            <div class="fld"><span class="mute" style="font-size:13px">Expires after</span><div class="seg" role="radiogroup" aria-label="Session length"><label><input type="radio" name="ttl" value="5"><span>5 min</span></label><label><input type="radio" name="ttl" value="15" checked><span>15 min</span></label><label><input type="radio" name="ttl" value="60"><span>60 min</span></label></div></div>
+            <button class="btn solid" type="submit" style="width:100%">Authorise session</button>
+            <div class="msg" id="sessmsg" role="status" style="text-align:left"></div>
+          </form>
+          <div class="card box"><h2>Active sessions</h2><p class="sub">Test an order against each session's limits.</p><div class="sess" id="sesslist"><div class="empty">No sessions yet.</div></div></div>
+        </div>
+      </section>
+
+      <!-- scanner -->
+      <section class="pane" id="p-scan">
+        <div class="app-h"><h1>Exposure scanner</h1><span class="pill">Sample data</span></div>
+        <div class="card box">
+          <h2>Is this address quantum-exposed?</h2><p class="sub">Live chain indexing ships with the contracts. This preview checks your Vault, sample addresses, and anything you paste that reveals a public key.</p>
+          <div class="scan-r"><label class="sr" for="scanin">Address, public key or signature</label><input id="scanin" placeholder="0x address, 0x04… public key, or 65-byte signature" autocomplete="off"><button class="btn solid" id="scanbtn" type="button">Scan</button></div>
+          <div class="chips" id="chips"></div>
+          <div class="verdict" id="verdict" role="status"></div>
+        </div>
+      </section>
+
+      <!-- kem -->
+      <section class="pane" id="p-kem">
+        <div class="app-h"><h1>Secure channel</h1></div>
+        <div class="card box">
+          <h2>ML-KEM-768 handshake</h2><p class="sub">How Dystopiq protects RPC and node traffic from harvest-now, decrypt-later. Real key encapsulation (NIST FIPS 203) and AES-256-GCM.</p>
+          <div class="fld"><label for="kmsg">Message to protect</label><input id="kmsg" value="withdraw 12 HYPE to 0x7f3a…c91e"></div>
+          <button class="btn solid" id="kembtn" type="button">Run handshake</button>
+          <div class="res" id="kemres"><div class="duo" style="margin-top:18px">
+            <div><h3 class="mute" style="font:500 13px var(--sans);margin:0 0 8px">Alice (client)</h3><dl class="kv" id="kalice"></dl></div>
+            <div><h3 class="mute" style="font:500 13px var(--sans);margin:0 0 8px">Bob (node)</h3><dl class="kv" id="kbob"></dl></div>
+          </div><p class="mute" style="font-size:13px;margin:14px 0 6px">Ciphertext on the wire</p><div class="mono" id="kct"></div></div>
+        </div>
+      </section>
+
+      <!-- bench -->
+      <section class="pane" id="p-bench">
+        <div class="app-h"><h1>Benchmarks</h1></div>
+        <div class="card box"><h2>Speed on this device</h2><p class="sub">Average of repeated runs, in milliseconds. Lower is faster.</p>
+          <button class="btn solid" id="benchbtn" type="button">Run benchmark</button>
+          <div class="tbl-w" style="margin-top:18px"><table class="bench"><thead><tr><th>Operation</th><th class="num">Avg ms</th><th style="width:40%">Relative</th><th class="num">Output</th></tr></thead><tbody id="benchb"><tr><td colspan="4" class="mute">Press Run benchmark.</td></tr></tbody></table></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DOCS ================= -->
+<div class="view" id="v-docs">
+  <div class="docs">
+    <nav class="dnav" id="dnav" aria-label="Documentation">
+      <div class="dsearch"><label for="dq" class="sr">Search docs</label><input id="dq" placeholder="Search docs" autocomplete="off"></div>
+      <h4>Start</h4><a href="#docs-intro">Introduction</a><a href="#docs-quickstart">Quickstart</a>
+      <h4>Concepts</h4><a href="#docs-threat">Threat model</a><a href="#docs-hybrid">Hybrid signatures</a><a href="#docs-sessions">Session keys</a><a href="#docs-agility">Crypto-agility</a>
+      <h4>Build</h4><a href="#docs-account">Account</a><a href="#docs-sdk">SDK</a><a href="#docs-contracts">Contracts</a><a href="#docs-params">Parameters and gas</a><a href="#docs-deploy">Deploy and verify</a>
+      <h4>Trust</h4><a href="#docs-security">Security</a><a href="#docs-glossary">Glossary</a><a href="#docs-changelog">Changelog</a>
+    </nav>
+    <article class="doc" id="doc">
+      <button class="btn sm dtog" id="dtog" type="button" aria-expanded="false">Contents</button>
+      <section id="docs-intro"><p class="kick">Documentation</p><h1>Dystopiq <em>docs</em></h1>
+        <p>Dystopiq gives accounts on <b>Elysium</b>, the Hyperliquid L2 by Kinetiq, a second lock that quantum computers cannot pick. Each account keeps its address forever and checks two signatures for anything important: the ECDSA key users already have, and <b>ML-DSA-44</b> (NIST FIPS 204), verified on-chain.</p>
+        <div class="note"><b>Status: building alongside Elysium.</b> Contracts, SDK and tests are complete: 44 contract tests and an end-to-end SDK run pass against real ML-DSA signatures. Deployment follows Elysium's launch; the code is not audited yet.</div>
+        <h3>What ships</h3><ul><li><b>MLDSA44Verifier</b>: FIPS 204 verification in the EVM, SHAKE included.</li><li><b>DystopiqAccount</b>: hybrid execution, capped ECDSA-only transfers, scoped session keys, key rotation on the same address, guardian recovery, ERC-1271.</li><li><b>SchemeRegistry</b>: the list of trusted schemes, behind a timelock.</li><li><b>PQMultisig</b>: post-quantum multisig for teams and treasuries.</li><li><b>$DYSQ</b> and <b>DystopiqGovernor</b>: governance and relayer fees.</li><li><b>@dystopiq/sdk</b>: TypeScript client on viem.</li></ul></section>
+      <section id="docs-quickstart"><h2>Quickstart</h2><p>Run everything locally in a few minutes. You need Node 18+ and Foundry.</p><div class="code"><div class="code-h"><span>Terminal</span><button class="copy" type="button" data-copycode>Copy</button></div><pre># get the code from https://github.com/dystopiq-quantum and install
+npm install
+cd contracts
+forge install foundry-rs/forge-std@v1.17.0 OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-git
+forge test -vv            # 44 tests with real ML-DSA-44 signatures
+
+# full lifecycle on a local chain
+anvil --gas-limit 300000000 &amp;
+PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 \
+DYSQ_TREASURY=0x70997970C51812dc3A010C7d01b50e0d17dc79C8 \
+forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
+cd ../sdk &amp;&amp; npm test</pre></div><p>Prefer clicking? Open <a href="#app-as-builder">the app as a builder</a> to sign, verify and price signatures in your browser.</p></section>
+      <section id="docs-threat"><h2>Threat model</h2><p>Shor's algorithm recovers an elliptic-curve private key from its public key. On EVM chains the public key is revealed by the first signed transaction, so every account that has ever sent is exposed at rest.</p>
+        <h3>Attacks we design against</h3><ul><li><b>At-rest:</b> keys already on-chain, broken at leisure.</li><li><b>On-spend:</b> a key read from the mempool and broken before the transaction lands. Google estimated roughly 9 to 12 minutes from a primed state.</li><li><b>Harvest-now, decrypt-later:</b> recorded RPC and node traffic decrypted in the future.</li></ul>
+        <h3>Out of scope today</h3><p>Dystopiq protects the account and authorisation layer. The Elysium sequencer, bridge and the Hyperliquid L1 still use ECDSA until their own upgrades land.</p></section>
+      <section id="docs-hybrid"><h2>Hybrid signatures</h2><p>A hybrid signature is a pair: a classical ECDSA signature and an ML-DSA-44 signature over the same digest. The account accepts it only if <b>both</b> verify.</p><p>This keeps today's tooling working while adding a lattice guarantee. If a weakness is ever found in ML-DSA, ECDSA still protects you until Q-Day; after Q-Day, ML-DSA protects you.</p>
+        <div class="code"><div class="code-h"><span>Verify locally with noble (works today)</span><button class="copy" type="button" data-copycode>Copy</button></div><pre><span class="k">import</span> { ml_dsa44 } <span class="k">from</span> <span class="s">'@noble/post-quantum/ml-dsa.js'</span>;
+<span class="k">import</span> { secp256k1 } <span class="k">from</span> <span class="s">'@noble/curves/secp256k1'</span>;
+
+<span class="k">const</span> pq = ml_dsa44.keygen();
+<span class="k">const</span> ec = secp256k1.utils.randomPrivateKey();
+<span class="k">const</span> digest = keccak_256(txBytes);
+
+<span class="k">const</span> sig = {
+  ecdsa: secp256k1.sign(digest, ec).toCompactRawBytes(), <span class="c">// 64 B</span>
+  mldsa: ml_dsa44.sign(pq.secretKey, digest),            <span class="c">// 2,420 B</span>
+};
+<span class="k">const</span> ok = secp256k1.verify(sig.ecdsa, digest, secp256k1.getPublicKey(ec))
+        &amp;&amp; ml_dsa44.verify(pq.publicKey, digest, sig.mldsa);</pre></div></section>
+      <section id="docs-sessions"><h2>Session keys</h2><p>An on-chain ML-DSA-44 check costs about 4.8M gas, too much for every order at Elysium speed. So the account signs one hybrid authorisation that creates a short-lived ECDSA session key with a tight scope, and that key signs orders at about 56k gas each.</p>
+        <div class="tbl-w"><table><thead><tr><th>Scope field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>target</code></td><td>The only contract the key may call, for example an exchange.</td></tr><tr><td><code>selector</code></td><td>The only function it may call. <code>0x00000000</code> allows any; avoid that for token contracts.</td></tr><tr><td><code>maxValuePerCall</code></td><td>Largest native-coin value per call.</td></tr><tr><td><code>valueBudget</code></td><td>Total native coin the session may spend.</td></tr><tr><td><code>expiry</code></td><td>Unix time after which the key is refused.</td></tr></tbody></table></div>
+        <p>The session key can revoke itself, the owner can revoke it with a hybrid call, and changing the owner or completing a recovery clears every session at once.</p></section>
+      <section id="docs-agility"><h2>Crypto-agility</h2><p>Every account stores a 2-byte <code>pqAlgId</code> and asks the <b>SchemeRegistry</b> for its verifier, so schemes can be added, deprecated or switched off without redeploying accounts.</p><ul><li><code>queue(algId, verifier, status)</code> by governance, then <code>applyChange(algId)</code> by anyone after the delay (48 hours by default).</li><li><code>disableNow(algId)</code> for emergencies, effective at once.</li><li>Statuses: <b>Active</b> (new and existing accounts), <b>Deprecated</b> (existing accounts only), <b>Disabled</b> (refused).</li></ul><p>When Hyperliquid names its post-quantum standard, a verifier for it is registered and accounts move over with <code>rotatePQKey</code>, on the same address.</p></section>
+      <section id="docs-account"><h2>Account</h2><p><code>DystopiqAccount</code> is a self-contained smart account deployed as a minimal proxy by <code>DystopiqAccountFactory</code>. It does not depend on an ERC-4337 EntryPoint: any wallet or relayer can submit its transactions, and the signatures authorise them. Only the hash of the post-quantum key is stored; the key travels with each hybrid call.</p>
+        <div class="tbl-w"><table><thead><tr><th>Function</th><th>Needs</th><th>Use</th></tr></thead><tbody>
+        <tr><td><code>executeHybrid</code></td><td>ECDSA + ML-DSA</td><td>Any call; every settings change goes through here. Optional relayer fee in any ERC-20, $DYSQ included.</td></tr>
+        <tr><td><code>executeBatch</code></td><td>via hybrid</td><td>Several calls in one transaction.</td></tr>
+        <tr><td><code>executeClassic</code></td><td>ECDSA</td><td>Native transfers up to the daily limit. Limit 0 turns it off.</td></tr>
+        <tr><td><code>executeSession</code></td><td>session key</td><td>Scoped, capped, expiring calls for trading.</td></tr>
+        <tr><td><code>rotatePQKey</code></td><td>via hybrid + proof from the new key</td><td>New ML-DSA key, same address.</td></tr>
+        <tr><td><code>startRecovery</code> / <code>completeRecovery</code></td><td>guardian / anyone</td><td>New keys after 3 days; the owner can <code>cancelRecovery</code> before then.</td></tr>
+        <tr><td><code>isValidSignature</code></td><td>ECDSA + ML-DSA</td><td>ERC-1271 for off-chain orders and app logins.</td></tr></tbody></table></div>
+        <p>Every digest is EIP-712 (domain <code>DystopiqAccount</code>, version <code>1</code>) and binds the chain id, the account address, the nonce, a deadline and the <code>pqAlgId</code>.</p></section>
+      <section id="docs-sdk"><h2>SDK</h2><p><code>@dystopiq/sdk</code> wraps keys, EIP-712 digests and every account action on top of viem. It expands the ML-DSA key on-chain the first time, so later checks cost about 4.8M gas instead of 19.5M. The npm release is coming soon.</p><div class="code"><div class="code-h"><span>TypeScript · @dystopiq/sdk</span><button class="copy" type="button" data-copycode>Copy</button></div><pre>import { Dystopiq, generateHybridKeys, generatePQKeys } from &#x27;@dystopiq/sdk&#x27;;
+
+const keys = generateHybridKeys();   // ECDSA owner + ML-DSA-44 (store ecdsaPrivateKey and pqSeed offline)
+const dq = new Dystopiq({ publicClient, walletClient, addresses });
+
+const account = await dq.createAccount({
+  owner: keys.owner,
+  pqPublicKey: keys.pq.publicKey,
+  dailyLimit: parseEther(&#x27;1&#x27;),       // ECDSA-only transfers up to 1 a day
+  guardian,
+});
+
+await account.sendHybrid(keys, { target: to, value: parseEther(&#x27;5&#x27;), data: &#x27;0x&#x27; }, {
+  fee: { token: addresses.token, amount: parseEther(&#x27;10&#x27;), relayer: ZERO },  // pay the relayer in DYSQ
+});
+
+await account.authorizeSession(keys, { key, target: exchange, selector: &#x27;0x12345678&#x27;,
+  expiry, maxValuePerCall: 0n, valueBudget: 0n });
+await account.sendSession(sessionKey, { target: exchange, value: 0n, data: order });
+
+await account.rotatePQKey(keys, generatePQKeys());   // same address
+const sig = await account.sign1271(keys, orderHash);  // ERC-1271</pre></div><p>Also exported: digest builders (<code>executeDigest</code>, <code>sessionDigest</code>, <code>rotateDigest</code>…), <code>signPQ</code>, <code>verifyPQ</code>, all ABIs, and a CLI: <code>npx dystopiq keygen</code>.</p></section>
+      <section id="docs-contracts"><h2>Contracts</h2><p>Solidity 0.8.28, OpenZeppelin 5.1, EVM target <code>paris</code>. The core interfaces:</p><div class="code"><div class="code-h"><span>Solidity</span><button class="copy" type="button" data-copycode>Copy</button></div><pre>interface IPQVerifier {
+  function algId() external pure returns (uint16);
+  function publicKeyLength() external pure returns (uint256);
+  function signatureLength() external pure returns (uint256);
+  function verify(bytes calldata publicKey, bytes calldata message, bytes calldata signature)
+    external view returns (bool);
+}
+
+// MLDSA44Verifier is IPQVerifier (algId 0x0101)
+function expandKey(bytes calldata publicKey, uint256 row) external returns (address); // rows 0..3, once per key
+function isExpanded(bytes calldata publicKey) external view returns (bool);
+
+// SchemeRegistry
+function schemeOf(uint16 algId) external view returns (address verifier, Status status);
+function queue(uint16 algId, address verifier, Status status) external;   // governance, timelocked
+function applyChange(uint16 algId) external;                              // anyone, after the delay
+function disableNow(uint16 algId) external;                               // governance, emergency
+
+// DystopiqAccount
+function executeHybrid(Call calldata call, uint256 deadline, Fee calldata fee,
+  bytes calldata ecdsaSig, bytes calldata pqPublicKey, bytes calldata pqSig) external payable returns (bytes memory);
+function executeClassic(address payable to, uint256 value, uint256 deadline, bytes calldata ecdsaSig) external;
+function executeSession(address key, Call calldata call, uint256 deadline, bytes calldata sig) external returns (bytes memory);
+function authorizeSession(address key, address target, bytes4 selector, uint64 expiry,
+  uint128 maxValuePerCall, uint128 valueBudget) external;                 // via executeHybrid
+function rotatePQKey(uint16 algId, bytes calldata newPublicKey, bytes calldata proofSig) external; // via executeHybrid
+
+// PQMultisig
+function propose(address target, uint256 value, bytes calldata data) external returns (uint256 id);
+function approve(uint256 id, uint256 signerIndex, bytes calldata publicKey, bytes calldata signature) external;
+function execute(uint256 id, bytes calldata data) external payable returns (bytes memory);</pre></div><p>Verification is pure ML-DSA with an empty context, exactly FIPS 204: <code>mu = SHAKE256(SHAKE256(pk, 64) ‖ 0x00 ‖ 0x00 ‖ message, 64)</code>. Accounts pass the 32-byte EIP-712 digest as the message.</p></section>
+      <section id="docs-params"><h2>Parameters and gas</h2>
+        <div class="tbl-w"><table><thead><tr><th>algId</th><th>Scheme</th><th class="num">Public key</th><th class="num">Signature</th><th>Status</th></tr></thead><tbody>
+          <tr><td><code>0x0001</code></td><td>ECDSA secp256k1</td><td class="num">33 B</td><td class="num">65 B</td><td>Native to accounts</td></tr>
+          <tr><td><code>0x0101</code></td><td>ML-DSA-44</td><td class="num">1,312 B</td><td class="num">2,420 B</td><td>Shipped, default</td></tr>
+          <tr><td><code>0x0102</code></td><td>ML-DSA-65</td><td class="num">1,952 B</td><td class="num">3,309 B</td><td>Reserved</td></tr>
+          <tr><td><code>0x0201</code></td><td>FN-DSA-512 (Falcon)</td><td class="num">897 B</td><td class="num">≈666 B</td><td>Reserved, after FIPS 206</td></tr>
+          <tr><td><code>0x0301</code></td><td>SLH-DSA-128s</td><td class="num">32 B</td><td class="num">7,856 B</td><td>Reserved, governance keys</td></tr>
+        </tbody></table></div>
+        <h3>Measured gas</h3><p>From the contract test suite (Foundry, via-IR, 200 optimizer runs).</p>
+        <div class="tbl-w"><table><thead><tr><th>Operation</th><th class="num">Gas</th></tr></thead><tbody>
+          <tr><td>ML-DSA-44 verify, expanded key</td><td class="num">4,781,594</td></tr>
+          <tr><td>ML-DSA-44 verify, raw key</td><td class="num">19,523,332</td></tr>
+          <tr><td><code>expandKey</code>, row 0 / rows 1 to 3 (once per key)</td><td class="num">5,906,421 / 4,412,621</td></tr>
+          <tr><td><code>executeHybrid</code>, transfer with a DYSQ relayer fee</td><td class="num">5,093,280</td></tr>
+          <tr><td><code>executeClassic</code></td><td class="num">135,136</td></tr>
+          <tr><td><code>executeSession</code></td><td class="num">56,376</td></tr>
+        </tbody></table></div></section>
+      <section id="docs-deploy"><h2>Deploy and verify</h2><p>One Foundry script deploys the verifier, timelock, $DYSQ, governor, registry (with ML-DSA-44 active) and account factory, then hands control to governance. Take the RPC URL, chain id and explorer from Kinetiq's Elysium documentation.</p><div class="code"><div class="code-h"><span>Terminal</span><button class="copy" type="button" data-copycode>Copy</button></div><pre>cp .env.example .env    # PRIVATE_KEY, DYSQ_TREASURY, ELYSIUM_RPC_URL, VERIFIER_URL ...
+source .env
+
+# dry run, then deploy and verify (Blockscout shown; Etherscan-style also works)
+forge script script/Deploy.s.sol --rpc-url $ELYSIUM_RPC_URL
+forge script script/Deploy.s.sol --rpc-url $ELYSIUM_RPC_URL --broadcast --slow \
+  --verify --verifier blockscout --verifier-url $VERIFIER_URL
+
+# optional: post-quantum security council, then pass its address as COUNCIL
+SIGNER_KEY_HASHES=0x...,0x...,0x... THRESHOLD=2 REGISTRY=0x... \
+forge script script/DeployCouncil.s.sol --rpc-url $ELYSIUM_RPC_URL --broadcast</pre></div><p>Addresses are written to <code>deployments/&lt;chainId&gt;.json</code>, the file the SDK reads.</p></section>
+      <section id="docs-security"><h2>Security</h2><ul><li><b>Not audited yet.</b> Do not hold significant value until an external audit report is published. Never paste a real private key into the web app.</li><li><b>Verified against the standard:</b> the Solidity verifier is tested against the noble post-quantum library, which passes the NIST FIPS 204 vectors: valid signatures, tampered messages and signatures, wrong keys, bad lengths and malformed hints.</li><li><b>Classic path:</b> ECDSA alone moves at most the daily limit. Set it to 0 to remove that exposure.</li><li><b>Session keys</b> are ECDSA by design: short-lived and scoped. Avoid wildcard selectors on token contracts.</li><li><b>Expanded keys</b> are derived from the public key and written with CREATE2, so they cannot be swapped.</li><li><b>Governance:</b> $DYSQ votes run through a timelock where the post-quantum council holds a veto, and registry changes wait behind their own delay.</li></ul></section>
+      <section id="docs-glossary"><h2>Glossary</h2><div class="tbl-w"><table><tbody>
+        <tr><td><b>Q-Day</b></td><td>The day a quantum computer can break deployed public-key cryptography.</td></tr>
+        <tr><td><b>ML-DSA</b></td><td>Module-Lattice Digital Signature Algorithm, NIST FIPS 204 (formerly Dilithium).</td></tr>
+        <tr><td><b>ML-KEM</b></td><td>Module-Lattice Key Encapsulation, NIST FIPS 203 (formerly Kyber).</td></tr>
+        <tr><td><b>Hybrid</b></td><td>Classical and post-quantum signatures required together.</td></tr>
+        <tr><td><b>Session key</b></td><td>A short-lived, scoped key authorised by the post-quantum key.</td></tr>
+        <tr><td><b>Expanded key</b></td><td>The public matrix of an ML-DSA key, stored on-chain once to make each verification about 4x cheaper.</td></tr>
+        <tr><td><b>$DYSQ</b></td><td>Dystopiq's governance and relayer-fee token. Fixed supply of 1,000,000,000.</td></tr>
+        <tr><td><b>Crypto-agility</b></td><td>Swapping signature schemes without redeploying accounts.</td></tr></tbody></table></div></section>
+      <section id="docs-changelog"><h2>Changelog</h2><div class="tbl-w"><table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td><b>0.2.0</b></td><td style="white-space:nowrap">10 Dec 2026</td><td>Contracts (ML-DSA-44 verifier, account, factory, registry, multisig, $DYSQ, governor), deploy scripts and @dystopiq/sdk, with 44 contract tests and an end-to-end run.</td></tr><tr><td><b>0.1.0</b></td><td style="white-space:nowrap">10 Dec 2026</td><td>First public build: landing, role-based app, solution pages, live proofs, docs, brand kit.</td></tr></tbody></table></div>
+        <div class="pager" style="margin-top:28px"><a class="btn" href="#home">Back to home</a><a class="btn solid" href="#app">Open the app <svg class="arr"><use href="#i-arr"/></svg></a></div></section>
+    </article>
+    <aside class="toc" aria-label="On this page"><h4>Need help?</h4><a href="#docs-quickstart">Run the app</a><a href="#docs-threat">Why it matters</a><a href="#docs-security">Security status</a><a href="#brand">Brand kit</a></aside>
+  </div>
+</div>
+
+<!-- ================= BRAND ================= -->
+<!-- ================= PROOF ================= -->
+<div class="view" id="v-proof">
+  <section class="band fp-top"><div class="wrap">
+    <p class="kick fp-in">Proof</p>
+    <h1 class="fp-h serif fp-in">Don't trust us. <em>Rerun it.</em></h1>
+    <p class="lead fp-in">Every number on this site comes from code running in your browser right now. These checks rebuild the keys, signatures and shared secrets from scratch each time you press the button.</p>
+    <div class="fp-cta fp-in"><button class="btn solid" id="proofrun" type="button">Run the checks</button><a class="btn" href="#app-as-builder">Open the builder console</a></div>
+  </div></section>
+  <section class="band fp-sec"><div class="wrap">
+    <div class="proof-sum" id="proofsum"><b class="serif">–</b><span>Press Run the checks.</span></div>
+    <div class="tbl-w card proof-t"><table><thead><tr><th>Check</th><th class="num">Result</th><th>Status</th></tr></thead><tbody id="proofb"><tr><td colspan="3" class="mute">Waiting to run.</td></tr></tbody></table></div>
+    <p class="proof-h">SHA-256 of the crypto bundle this page runs: <code id="proofhash">computed on run</code></p>
+  </div></section>
+  <section class="band fp-sec"><div class="wrap proof-g">
+    <div class="card"><p class="kick">What runs here</p><ul class="proof-l">
+      <li><b>@noble/post-quantum 0.4.1</b><span>ML-DSA-44 and ML-KEM-768</span><a href="https://github.com/paulmillr/noble-post-quantum">Source</a></li>
+      <li><b>@noble/curves 1.9.7</b><span>secp256k1 ECDSA</span><a href="https://github.com/paulmillr/noble-curves">Source</a></li>
+      <li><b>@noble/hashes 1.8.0</b><span>Keccak-256 and SHA-256</span><a href="https://github.com/paulmillr/noble-hashes">Source</a></li></ul></div>
+    <div class="card"><p class="kick">Standards</p><ul class="proof-l">
+      <li><b>FIPS 204</b><span>ML-DSA, the signature scheme</span><a href="https://csrc.nist.gov/pubs/fips/204/final">NIST</a></li>
+      <li><b>FIPS 203</b><span>ML-KEM, the key exchange</span><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST</a></li>
+      <li><b>FIPS 205</b><span>SLH-DSA, hash-based governance keys</span><a href="https://csrc.nist.gov/pubs/fips/205/final">NIST</a></li></ul></div>
+    <div class="card"><p class="kick">Dystopiq code</p><ul class="proof-l">
+      <li><b>Contract tests</b><span>44 passing, real ML-DSA-44 signatures</span><em>Done</em></li>
+      <li><b>GitHub</b><span>Contracts, SDK and deploy scripts</span><a href="https://github.com/dystopiq-quantum" target="_blank" rel="noopener">Open</a></li>
+      <li><b>npm · @dystopiq/sdk</b><span>TypeScript client</span><em>Soon</em></li>
+      <li><b>Audit report</b><span>Published before contracts hold value</span><em>Planned</em></li></ul></div>
+    <div class="card"><p class="kick">Where things stand</p><ul class="proof-l">
+      <li><b>Live</b><span>In-browser cryptography, role-based app, docs</span></li>
+      <li><b>Written and tested</b><span>Verifier, account, registry, multisig, $DYSQ, SDK</span></li>
+      <li><b>Next</b><span>Deploy on Elysium, chain indexer, external audit</span></li>
+      <li><b>Following</b><span>Elysium's launch by Kinetiq and Hyperliquid's post-quantum standard</span></li></ul></div>
+  </div></section>
+</div>
+
+<!-- ================= SOLUTIONS ================= -->
+<div class="view" id="v-for"><div id="forbody"></div></div>
+
+<div class="view" id="v-brand">
+  <div class="band brand"><div class="wrap">
+    <p class="kick">Brand kit</p>
+    <h1 class="h1 serif split" style="max-width:9ch">The <em>Dystopiq</em> identity</h1>
+    <p class="lead" style="margin:28px 0 56px">A key built from a pixel bit and a four-pointed star: the digital key, and the light it protects. Calm, exact, never alarmist.</p>
+
+    <h2 class="h3 serif" style="margin-bottom:20px">Logo</h2>
+    <div class="bk-g">
+      <div class="card bk"><div class="pv"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg></div><div class="meta"><span>Mark · on dark</span><button class="copy" type="button" data-svg="mark">Copy SVG</button></div></div>
+      <div class="card bk"><div class="pv lt"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg></div><div class="meta"><span>Mark · on light</span><button class="copy" type="button" data-svg="mark-dark">Copy SVG</button></div></div>
+      <div class="card bk"><div class="pv"><span class="lock"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg><span>Dysto<em>piq</em></span></span></div><div class="meta"><span>Lockup</span><button class="copy" type="button" data-svg="lockup">Copy SVG</button></div></div>
+    </div>
+    <div class="cs" style="margin-top:16px">
+      <div class="card"><h3 class="serif" style="font-weight:400;font-size:26px;margin:0 0 8px">Clear space</h3><p class="mute" style="margin:0">Keep empty space around the mark equal to the width of one pixel square on every side.</p></div>
+      <div class="card"><h3 class="serif" style="font-weight:400;font-size:26px;margin:0 0 8px">Minimum size</h3><p class="mute" style="margin:0">Mark 16 px tall on screen, 8 mm in print. Below that, use the favicon tile.</p></div>
+      <div class="card" style="display:flex;gap:16px;align-items:center"><svg class="mk" aria-hidden="true" style="color:var(--sig)"><use href="#mark"/></svg><p class="mute" style="margin:0">Signal orange is for warnings and the threat, never for the logo at rest.</p></div>
+    </div>
+
+    <h2 class="h3 serif" style="margin:72px 0 20px">Colour</h2>
+    <div class="sw-g" id="swatches"></div>
+
+    <h2 class="h3 serif" style="margin:72px 0 20px">Type</h2>
+    <div class="type-s">
+      <div class="card ts"><span class="mute">Display · Instrument Serif</span><div class="big serif">Aa <em>Qq</em></div><p class="mute" style="margin:0">Headlines, numbers, the wordmark. One italic word per headline carries the emphasis.</p></div>
+      <div class="card ts"><span class="mute">Text · Inter Tight · Code · JetBrains Mono</span><div class="big" style="font-weight:500;letter-spacing:-.03em">Aa 01</div><p class="mute" style="margin:0">Body, interface and labels in Inter Tight; keys, hashes and code in JetBrains Mono.</p></div>
+    </div>
+
+    <h2 class="h3 serif" style="margin:72px 0 20px">Voice</h2>
+    <div class="dd">
+      <div class="card"><h3>Do</h3><ul><li>State the risk plainly, with its source and date.</li><li>Say what is live, what is in preview, what is planned.</li><li>Use "quantum-safe account", "hybrid", "rotate".</li></ul></div>
+      <div class="card"><h3>Don't</h3><ul><li>Promise "quantum-proof" or "unhackable".</li><li>Use fear without a fact behind it.</li><li>Imply Dystopiq is part of Kinetiq or Hyperliquid.</li></ul></div>
+    </div>
+  </div></div>
+</div>
+
+<footer class="band" id="foot">
+  <div class="wrap">
+    <div class="ft">
+      <div class="ft-brand">
+        <a class="logo" href="#home" aria-label="Dystopiq home"><svg class="mk" aria-hidden="true"><use href="#mark"/></svg><span>Dysto<em>piq</em></span></a>
+        <p>Quantum-safe accounts for the Elysium network. Built in the open, ahead of Q-Day.</p>
+        <a class="btn sm solid" href="#app">Launch app <svg class="arr"><use href="#i-arr"/></svg></a>
+      </div>
+      <div><h3>Product</h3><ul><li><a href="#app">Vault app</a></li><li><a href="#app-scan" data-pane-link="scan">Exposure scanner</a></li><li><a href="#app-sessions" data-pane-link="sessions">Session keys</a></li><li><a href="#roadmap">Roadmap</a></li></ul></div>
+      <div><h3>Resources</h3><ul><li><a href="#docs">Documentation</a></li><li><a href="#docs-sdk">SDK</a></li><li><a href="#proof">Proof</a></li><li><a href="#docs-security">Security</a></li><li><a href="#brand">Brand kit</a></li></ul></div>
+      <div><h3>Solutions</h3><ul><li><a href="#for-holders">Holders</a></li><li><a href="#for-everyone">Everyone</a></li><li><a href="#for-traders">Traders</a></li><li><a href="#for-builders">Builders</a></li><li><a href="#for-ecosystem">Ecosystem</a></li><li><a href="#for-teams">Teams</a></li></ul></div>
+      <div><h3>Community</h3><ul><li><a href="https://x.com/Dystopiq_" target="_blank" rel="noopener">X · @Dystopiq_</a></li><li><a href="https://github.com/dystopiq-quantum" target="_blank" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="giant" aria-hidden="true"><svg class="mk"><use href="#mark"/></svg><span>Dysto<em>piq</em></span></div>
+    <div class="legal"><span>© 2026 Dystopiq. Independent project, not affiliated with Kinetiq or Hyperliquid.</span><nav aria-label="Legal"><a href="#docs-security">Security</a><a href="#docs-changelog">Changelog</a><span>Not financial advice</span></nav></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/CopyShader.js"></script>
+<script src="assets/vendor/LuminosityHighPassShader.js"></script>
+<script src="assets/vendor/EffectComposer.js"></script>
+<script src="assets/vendor/RenderPass.js"></script>
+<script src="assets/vendor/ShaderPass.js"></script>
+<script src="assets/vendor/UnrealBloomPass.js"></script>
+<script src="assets/vendor/GLTFLoader.js"></script>
+<script src="assets/models/dq_ruin.glb.js"></script>
+<script src="assets/models/dq_oldkey.glb.js"></script>
+<script src="assets/models/dq_padlock.glb.js"></script>
+<script src="assets/models/dq_coin.glb.js"></script>
+<script src="assets/models/dq_wallet.glb.js"></script>
+<script src="assets/models/dq_cables.glb.js"></script>
+<script src="assets/models/dq_coral.glb.js"></script>
+<script src="assets/vendor/crypto.min.js"></script>
+<script src="assets/scene.js"></script>
+<script src="assets/for.js"></script>
+<script src="assets/proof.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
