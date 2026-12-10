@@ -1,5 +1,7 @@
 # dystopiq-web
 
+[![CI](https://github.com/dystopiq-quantum/dystopiq-web/actions/workflows/ci.yml/badge.svg)](https://github.com/dystopiq-quantum/dystopiq-web/actions/workflows/ci.yml)
+
 Static website and zero-dependency Node.js server for [Dystopiq](https://github.com/dystopiq-quantum/dystopiq): landing page, role-based app interface, solutions overview, documentation, interactive proof page, and brand kit.
 
 ## Structure
