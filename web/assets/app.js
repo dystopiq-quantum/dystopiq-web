@@ -1,4 +1,4 @@
-/* Dystopiq Vault: real ML-DSA / ML-KEM / ECDSA in the browser, preview network */
+/* Dystopiq Vault: real ML-DSA / ML-KEM / ECDSA in the browser + Elysium Mainnet (99901) */
 (function () {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const DQ = window.DQ = window.DQ || {};
@@ -12,6 +12,95 @@ const now = () => performance.now();
 const toast = m => DQ.toast && DQ.toast(m);
 const blip = h => DQ.blip && DQ.blip(h);
 const GAS = { base: 21000, ecdsa: 3000, mldsa: 4781594, byte: 16 };
+
+const ELYSIUM = {
+  chainId: 99901,
+  chainIdHex: '0x1863d',
+  name: 'Elysium Mainnet',
+  rpc: 'https://rpc.elysium.kinetiq.xyz',
+  explorer: 'https://elysium.kinetiq.xyz/explorer',
+  contracts: [
+    ['MLDSA44Verifier', '0x56816685faC5dDe60d9b9420b3D56431fF44A881'],
+    ['SchemeRegistry', '0x39F567fe8ffF3296a568516404f01DF9bcb2A024'],
+    ['DystopiqAccountFactory', '0x0F16F4E7e666eD27d8f13aD61568faa3F4f1Bc5b'],
+    ['DystopiqAccount (impl)', '0xFFc6bAAc3b15086a8dBFF9BceF59ebeEd2F256e7'],
+    ['DystopiqToken (DYSQ)', '0x6050DFE5ff5e10c9874c45FB7b1cce027104E1Bb'],
+    ['TimelockController', '0xD7be7a2B2b8bB616bbbB6c8B254833Cd73c9599F'],
+    ['DystopiqGovernor', '0x610D26333B91F59Df5cAbE8648F222A85ab80032']
+  ]
+};
+let rpcSeq = 1;
+async function elysiumRpc(method, params = []) {
+  const res = await fetch(ELYSIUM.rpc, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: rpcSeq++, method, params })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message || 'RPC error');
+  return data.result;
+}
+function weiToHype(hexWei) {
+  const w = BigInt(hexWei || '0x0');
+  const whole = w / 1000000000000000000n;
+  const frac = Number((w % 1000000000000000000n) / 100000000000000n) / 10000;
+  return Number(whole) + frac;
+}
+let connectedWallet = null;
+async function refreshChainStatus() {
+  const meta = $('#liveMeta');
+  if (!meta) return;
+  try {
+    const [blkHex, gpHex] = await Promise.all([elysiumRpc('eth_blockNumber'), elysiumRpc('eth_gasPrice')]);
+    const blk = parseInt(blkHex, 16);
+    const gwei = (parseInt(gpHex, 16) / 1e9).toFixed(2);
+    meta.textContent = `Chain 99901 · block #${blk.toLocaleString()} · ${gwei} gwei`;
+    if ($('#gp') && !$('#gp').dataset.touched) $('#gp').value = gwei;
+  } catch (e) {
+    meta.textContent = 'Chain 99901 · RPC unreachable';
+  }
+}
+if ($('#gp')) $('#gp').addEventListener('input', () => { $('#gp').dataset.touched = '1'; });
+if ($('#wconn')) {
+  $('#wconn').addEventListener('click', async () => {
+    const btn = $('#wconn');
+    if (!window.ethereum) { toast('No browser wallet detected (install MetaMask or Rabby)'); return; }
+    try {
+      btn.disabled = true;
+      btn.textContent = 'Connecting…';
+      const accs = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      try {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ELYSIUM.chainIdHex }] });
+      } catch (swErr) {
+        if (swErr && swErr.code === 4902) {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: ELYSIUM.chainIdHex,
+              chainName: ELYSIUM.name,
+              nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 },
+              rpcUrls: [ELYSIUM.rpc],
+              blockExplorerUrls: [ELYSIUM.explorer]
+            }]
+          });
+        }
+      }
+      connectedWallet = accs[0];
+      const balHex = await elysiumRpc('eth_getBalance', [connectedWallet, 'latest']);
+      const hype = weiToHype(balHex);
+      btn.textContent = `${short(connectedWallet)} · ${fmt(hype, 3)} HYPE`;
+      toast(`Connected to Elysium Mainnet (${short(connectedWallet)})`);
+      blip(1050);
+    } catch (e) {
+      btn.textContent = 'Connect wallet';
+      toast(e && e.message ? e.message : 'Wallet connection cancelled');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+refreshChainStatus();
+setInterval(refreshChainStatus, 15000);
 
 /* panes */
 const ROLES = {
@@ -247,7 +336,7 @@ $('#chips').addEventListener('click', e => { const b = e.target.closest('button'
 $('#scanbtn').addEventListener('click', scan);
 $('#scanin').addEventListener('keydown', e => { if (e.key === 'Enter') scan(); });
 function verdict(good, title, body) { const v = $('#verdict'); v.className = 'verdict on ' + (good ? 'good' : 'bad'); v.innerHTML = `<h3>${title}</h3><p class="mute" style="margin:0">${body}</p>`; blip(good ? 1150 : 280); }
-function scan() {
+async function scan() {
   const v = $('#scanin').value.trim(), lc = v.toLowerCase();
   if (!v) { if (!st.acct && $('#scanin').value === '') verdict(false, 'Nothing to scan', 'Paste an address, or create a Vault account first to scan your own.'); return; }
   if (st.acct && lc === st.acct.addr) return verdict(true, 'Protected', `This is your Dystopiq account. Transfers need ML-DSA-44 (key v${st.ver}); its ECDSA key alone cannot move funds.`);
@@ -255,7 +344,28 @@ function scan() {
   if (/^0x[0-9a-f]{130}$/.test(lc)) return verdict(false, 'Signature reveals the key', 'A 65-byte ECDSA signature lets anyone recover the signer\'s public key with ecrecover. The signer\'s account is exposed.');
   const s = sample.find(x => x.addr === lc);
   if (s) return s.st === 'exposed' ? verdict(false, 'Exposed', `${esc(s.label)}. ${esc(s.note)}. ${fmt(s.val)} HYPE sits behind a public key already on-chain. Sample data.`) : verdict(true, 'Not yet exposed', `${esc(s.label)}. ${esc(s.note)}. Move it into a Dystopiq account before the first spend. Sample data.`);
-  if (/^0x[0-9a-f]{40}$/.test(lc)) return verdict(false, 'Unknown in sample data', 'Live chain indexing ships with the contracts. Rule of thumb: if this address has ever sent a transaction, its key is exposed.');
+  if (/^0x[0-9a-f]{40}$/.test(lc)) {
+    verdict(true, 'Scanning Elysium Mainnet…', 'Querying Chain 99901 RPC for nonce, bytecode and balance.');
+    try {
+      const [nonceHex, balHex, code] = await Promise.all([
+        elysiumRpc('eth_getTransactionCount', [lc, 'latest']),
+        elysiumRpc('eth_getBalance', [lc, 'latest']),
+        elysiumRpc('eth_getCode', [lc, 'latest'])
+      ]);
+      const txCount = parseInt(nonceHex, 16);
+      const hype = weiToHype(balHex);
+      const link = `<a href="${ELYSIUM.explorer}/address/${esc(lc)}" target="_blank" rel="noopener" style="color:var(--ok)">View on Explorer</a>`;
+      if (code && code !== '0x') {
+        return verdict(true, 'Smart contract on Elysium Mainnet', `Contract bytecode detected (${(code.length - 2) / 2} bytes) · ${fmt(hype, 4)} HYPE balance. Contract accounts do not have a secp256k1 EOA key. ${link}`);
+      }
+      if (txCount > 0) {
+        return verdict(false, 'Exposed on Elysium Mainnet', `Sent ${txCount.toLocaleString()} outgoing transaction${txCount === 1 ? '' : 's'} · ${fmt(hype, 4)} HYPE balance. Its secp256k1 public key is already recorded on-chain. ${link}`);
+      }
+      return verdict(true, 'Not yet exposed on Elysium Mainnet', `0 outgoing transactions · ${fmt(hype, 4)} HYPE balance. Public key has not been revealed on-chain yet. ${link}`);
+    } catch (e) {
+      return verdict(false, 'RPC lookup failed', 'Could not reach Elysium Mainnet RPC right now. Try again in a moment.');
+    }
+  }
   verdict(false, 'Not recognised', 'Paste a 0x address (40 hex), a compressed or uncompressed public key, or a 65-byte signature.');
 }
 
@@ -343,6 +453,9 @@ const REG = [
   ['0x0301', 'SLH-DSA-128s', 'Hash-based · FIPS 205', '32 B', '7,856 B', 'Governance keys', 'okc']
 ];
 $('#regb').innerHTML = REG.map(r => `<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td class="mute">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td><span class="tag ${r[6]}">${r[5]}</span></td></tr>`).join('');
+if ($('#depb')) {
+  $('#depb').innerHTML = ELYSIUM.contracts.map(([name, addr]) => `<tr><td><b>${esc(name)}</b></td><td><a href="${ELYSIUM.explorer}/address/${addr}" target="_blank" rel="noopener" style="color:var(--ok);text-decoration:none"><code>${addr}</code></a></td></tr>`).join('');
+}
 
 /* ---------- governance multisig ---------- */
 const gv = { signers: [], m: 3, prop: null, digest: null, ready: 0, done: false };

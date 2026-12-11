@@ -272,10 +272,21 @@
       <button type="button" data-pane="dev" aria-label="Builder console" title="Builder console"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span><span class="lb">Console</span></button>
       <button type="button" data-pane="registry" aria-label="Scheme registry" title="Scheme registry"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="lb">Registry</span></button>
       <button type="button" data-pane="gov" aria-label="Governance" title="Governance"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v2H4V7zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></svg></span><span class="lb">Govern</span></button>
-      <div class="foot" title="Building alongside Elysium"><i></i>Building</div>
+      <div class="foot" title="Elysium Mainnet · Chain 99901"><i></i>Live</div>
     </aside>
     <div class="main">
-      <div class="warn" role="note"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div><b>Building alongside Elysium.</b> Cryptography is real and runs in your browser. Contracts deploy as Elysium opens, following Kinetiq and Hyperliquid; until then nothing is broadcast and balances are local. Keys live in this tab's memory and vanish on reload. Never paste a real private key.</div></div>
+      <div class="live-bar" role="status" aria-live="polite">
+        <div class="live-l">
+          <span class="live-dot" aria-hidden="true"></span>
+          <b>Elysium Mainnet</b>
+          <span class="live-meta" id="liveMeta">Chain 99901 · connecting…</span>
+        </div>
+        <div class="live-r">
+          <a href="https://elysium.kinetiq.xyz/explorer/address/0x0F16F4E7e666eD27d8f13aD61568faa3F4f1Bc5b" target="_blank" rel="noopener">Factory</a>
+          <a href="https://elysium.kinetiq.xyz/explorer/address/0x56816685faC5dDe60d9b9420b3D56431fF44A881" target="_blank" rel="noopener">Verifier</a>
+          <button class="btn sm solid" id="wconn" type="button">Connect wallet</button>
+        </div>
+      </div>
 
 
       <!-- builder console -->
@@ -307,7 +318,8 @@ await account.sendHybrid(keys, { target: to, value, data: '0x' })  // both signa
         <div class="app-h"><h1>Scheme registry</h1><span class="pill">Read by every account</span></div>
         <div class="card box"><h2>Approved schemes</h2><p class="sub">Accounts and apps read this list instead of hard-coding cryptography. Changes wait behind a public 48 h timelock.</p>
           <div class="tbl-w"><table><thead><tr><th>algId</th><th>Scheme</th><th>Family</th><th class="num">Public key</th><th class="num">Signature</th><th>Status</th></tr></thead><tbody id="regb"></tbody></table></div>
-          <p class="mute" style="font-size:13px;margin:14px 0 0">Verifier addresses appear here once contracts deploy on Elysium.</p></div>
+          <h3 style="margin:24px 0 10px;font-family:var(--serif);font-weight:400;font-size:22px">Deployed contracts · Elysium Mainnet (99901)</h3>
+          <div class="tbl-w"><table><thead><tr><th>Contract</th><th>Address</th></tr></thead><tbody id="depb"></tbody></table></div></div>
       </section>
 
       <!-- governance -->
@@ -327,7 +339,7 @@ await account.sendHybrid(keys, { target: to, value, data: '0x' })  // both signa
 
       <!-- vault -->
       <section class="pane on" id="p-vault">
-        <div class="app-h"><h1>Vault</h1><span class="pill" id="netpill">Elysium · building</span></div>
+        <div class="app-h"><h1>Vault</h1><span class="pill ok" id="netpill">Elysium Mainnet · 99901</span></div>
         <div id="onb" class="card onb">
           <div><h2 class="serif" style="font-size:clamp(40px,4.5vw,64px);margin:0 0 14px;font-weight:400;line-height:1">Create a <em>quantum-safe</em> account</h2><p class="mute" style="margin:0 0 24px">Generates an ECDSA key and an ML-DSA-44 key on this device and derives one account address from both.</p><button class="btn solid" id="create" type="button">Create account</button></div>
           <ol><li>A secp256k1 key, like any EVM wallet today.</li><li>An ML-DSA-44 key (NIST FIPS 204), 1,312-byte public key.</li><li>An address bound to both keys, as a smart account would be.</li><li>Every high-value action then needs both signatures.</li></ol>
@@ -386,9 +398,9 @@ await account.sendHybrid(keys, { target: to, value, data: '0x' })  // both signa
 
       <!-- scanner -->
       <section class="pane" id="p-scan">
-        <div class="app-h"><h1>Exposure scanner</h1><span class="pill">Sample data</span></div>
+        <div class="app-h"><h1>Exposure scanner</h1><span class="pill ok">Elysium Mainnet · live RPC</span></div>
         <div class="card box">
-          <h2>Is this address quantum-exposed?</h2><p class="sub">Live chain indexing ships with the contracts. This preview checks your Vault, sample addresses, and anything you paste that reveals a public key.</p>
+          <h2>Is this address quantum-exposed?</h2><p class="sub">Queries Elysium Mainnet (Chain 99901) live for transaction count, contract code and HYPE balance, and checks pasted public keys or signatures.</p>
           <div class="scan-r"><label class="sr" for="scanin">Address, public key or signature</label><input id="scanin" placeholder="0x address, 0x04… public key, or 65-byte signature" autocomplete="off"><button class="btn solid" id="scanbtn" type="button">Scan</button></div>
           <div class="chips" id="chips"></div>
           <div class="verdict" id="verdict" role="status"></div>
@@ -435,7 +447,7 @@ await account.sendHybrid(keys, { target: to, value, data: '0x' })  // both signa
       <button class="btn sm dtog" id="dtog" type="button" aria-expanded="false">Contents</button>
       <section id="docs-intro"><p class="kick">Documentation</p><h1>Dystopiq <em>docs</em></h1>
         <p>Dystopiq gives accounts on <b>Elysium</b>, the Hyperliquid L2 by Kinetiq, a second lock that quantum computers cannot pick. Each account keeps its address forever and checks two signatures for anything important: the ECDSA key users already have, and <b>ML-DSA-44</b> (NIST FIPS 204), verified on-chain.</p>
-        <div class="note"><b>Status: building alongside Elysium.</b> Contracts, SDK and tests are complete: 44 contract tests and an end-to-end SDK run pass against real ML-DSA signatures. Deployment follows Elysium's launch; the code is not audited yet.</div>
+        <div class="note"><b>Status: live on Elysium Mainnet (Chain ID 99901).</b> Core contracts (MLDSA44Verifier, SchemeRegistry, DystopiqAccountFactory, DystopiqToken, TimelockController, DystopiqGovernor) are deployed on Elysium Mainnet with 44 passing contract tests and end-to-end SDK checks. External security audit is planned before holding significant value.</div>
         <h3>What ships</h3><ul><li><b>MLDSA44Verifier</b>: FIPS 204 verification in the EVM, SHAKE included.</li><li><b>DystopiqAccount</b>: hybrid execution, capped ECDSA-only transfers, scoped session keys, key rotation on the same address, guardian recovery, ERC-1271.</li><li><b>SchemeRegistry</b>: the list of trusted schemes, behind a timelock.</li><li><b>PQMultisig</b>: post-quantum multisig for teams and treasuries.</li><li><b>$DYSQ</b> and <b>DystopiqGovernor</b>: governance and relayer fees.</li><li><b>@dystopiq/sdk</b>: TypeScript client on viem.</li></ul></section>
       <section id="docs-quickstart"><h2>Quickstart</h2><p>Run everything locally in a few minutes. You need Node 18+ and Foundry.</p><div class="code"><div class="code-h"><span>Terminal</span><button class="copy" type="button" data-copycode>Copy</button></div><pre># get the code from https://github.com/dystopiq-quantum and install
 npm install
@@ -571,7 +583,7 @@ forge script script/DeployCouncil.s.sol --rpc-url $ELYSIUM_RPC_URL --broadcast</
         <tr><td><b>Expanded key</b></td><td>The public matrix of an ML-DSA key, stored on-chain once to make each verification about 4x cheaper.</td></tr>
         <tr><td><b>$DYSQ</b></td><td>Dystopiq's governance and relayer-fee token. Fixed supply of 1,000,000,000.</td></tr>
         <tr><td><b>Crypto-agility</b></td><td>Swapping signature schemes without redeploying accounts.</td></tr></tbody></table></div></section>
-      <section id="docs-changelog"><h2>Changelog</h2><div class="tbl-w"><table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td><b>0.2.0</b></td><td style="white-space:nowrap">10 Dec 2026</td><td>Contracts (ML-DSA-44 verifier, account, factory, registry, multisig, $DYSQ, governor), deploy scripts and @dystopiq/sdk, with 44 contract tests and an end-to-end run.</td></tr><tr><td><b>0.1.0</b></td><td style="white-space:nowrap">10 Dec 2026</td><td>First public build: landing, role-based app, solution pages, live proofs, docs, brand kit.</td></tr></tbody></table></div>
+      <section id="docs-changelog"><h2>Changelog</h2><div class="tbl-w"><table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td><b>0.3.0</b></td><td style="white-space:nowrap">11 Dec 2026</td><td>Deployed core Dystopiq protocol to Elysium Mainnet (Chain ID 99901): MLDSA44Verifier, SchemeRegistry, DystopiqAccountFactory, DystopiqAccount, DystopiqToken ($DYSQ), TimelockController, and DystopiqGovernor. Connected web app live RPC status, EIP-1193 wallet connection, live Exposure Scanner, and contract registry.</td></tr><tr><td><b>0.2.0</b></td><td style="white-space:nowrap">10 Dec 2026</td><td>Contracts (ML-DSA-44 verifier, account, factory, registry, multisig, $DYSQ, governor), deploy scripts and @dystopiq/sdk, with 44 contract tests and an end-to-end run.</td></tr><tr><td><b>0.1.0</b></td><td style="white-space:nowrap">10 Dec 2026</td><td>First public build: landing, role-based app, solution pages, live proofs, docs, brand kit.</td></tr></tbody></table></div>
         <div class="pager" style="margin-top:28px"><a class="btn" href="#home">Back to home</a><a class="btn solid" href="#app">Open the app <svg class="arr"><use href="#i-arr"/></svg></a></div></section>
     </article>
     <aside class="toc" aria-label="On this page"><h4>Need help?</h4><a href="#docs-quickstart">Run the app</a><a href="#docs-threat">Why it matters</a><a href="#docs-security">Security status</a><a href="#brand">Brand kit</a></aside>

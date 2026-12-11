@@ -175,6 +175,13 @@ footer{position:relative;background:linear-gradient(rgba(6,9,11,0),#06080a 120px
 .app-h h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,4vw,52px);margin:0;line-height:1}
 .warn{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border:1px solid rgba(255,106,61,.3);background:rgba(255,106,61,.07);border-radius:12px;font-size:14px;color:#f3c9bb;margin-bottom:24px}
 .warn svg{width:18px;height:18px;flex:none;margin-top:2px;stroke:var(--sig);fill:none;stroke-width:1.6}
+.live-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 18px;border:1px solid rgba(159,226,196,.28);background:rgba(159,226,196,.06);border-radius:12px;font-size:14px;color:#d9f4e7;margin-bottom:24px}
+.live-bar .live-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.live-bar .live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex:none}
+.live-bar .live-meta{color:var(--mute);font-size:13px;font-family:var(--mono)}
+.live-bar .live-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.live-bar a{color:var(--ok);text-decoration:none;font-size:13px}
+.live-bar a:hover{text-decoration:underline}
 .pane{display:none}
 .pane.on{display:block}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start}
